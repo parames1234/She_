@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Birthday Memories</title>
+
+<style>
+
+/* GLOBAL */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #080808;
+    color: white;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* COMMON SECTIONS */
+
+.page {
+    width: 100%;
+    height: 100vh;
+    display: none;
+    position: relative;
+    overflow: hidden;
+}
+
+/* HOME PAGE */
+
+#home {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+
+    background:
+        radial-gradient(circle at center, #29200d 0%, #100d08 45%, #050505 100%);
+}
+
+.home-content {
+    padding: 25px;
+    animation: fadeIn 2s ease;
+}
+
+.small-heading {
+    color: #d6b66b;
+    letter-spacing: 6px;
+    font-size: 13px;
+    margin-bottom: 25px;
+}
+
+.home-content h1 {
+    font-size: clamp(40px, 8vw, 85px);
+    color: #f5d88b;
+    font-family: Georgia, serif;
+    margin-bottom: 20px;
+    text-shadow: 0 0 30px rgba(230, 190, 100, 0.3);
+}
+
+.home-content p {
+    color: #ddd;
+    font-size: 17px;
+    letter-spacing: 2px;
+    margin-bottom: 40px;
+}
+
+.begin-btn {
+    padding: 15px 40px;
+    border: 1px solid #d6b66b;
+    background: transparent;
+    color: #f5d88b;
+    letter-spacing: 3px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.begin-btn:hover {
+    background: #d6b66b;
+    color: black;
+    box-shadow: 0 0 25px rgba(214,182,107,0.5);
+}
+
+/* PHOTO SECTION */
+
+#photos {
+    background: #080808;
+}
+
+.photo-heading {
+    position: absolute;
+    top: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    color: #f5d88b;
+    letter-spacing: 5px;
+    font-size: 14px;
+    text-align: center;
+}
+
+#photoContainer {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+    background: #080808;
+}
+
+.photo-slide {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transform: translateX(100%);
+    transition: transform 0.9s ease, opacity 0.9s ease;
+    overflow: hidden;
+}
+
+.photo-slide.active {
+    opacity: 1;
+    transform: translateX(0);
+    z-index: 2;
+}
+
+.photo-slide.before {
+    opacity: 0;
+    transform: translateX(-100%);
+    z-index: 1;
+}
+
+.photo-slide.after {
+    opacity: 0;
+    transform: translateX(100%);
+    z-index: 1;
+}
+
+/* BLURRED PHOTO BACKGROUND */
+
+.photo-background {
+    position: absolute;
+    inset: -30px;
+    width: calc(100% + 60px);
+    height: calc(100% + 60px);
+    object-fit: cover;
+    filter: blur(25px) brightness(0.35);
+    transform: scale(1.1);
+}
+
+/* MAIN PHOTO */
+
+.photo-main {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 55px 75px;
+    z-index: 2;
+}
+
+/* PHOTO ARROWS */
+
+.arrow-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+    width: 48px;
+    height: 65px;
+    border: none;
+    background: rgba(0,0,0,0.45);
+    color: #f5d88b;
+    font-size: 40px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.arrow-btn:hover {
+    background: rgba(214,182,107,0.3);
+    color: white;
+}
+
+#previousBtn {
+    left: 15px;
+}
+
+#nextBtn {
+    right: 15px;
+}
+
+/* VIDEO SECTION */
+
+#videos {
+    width: 100%;
+    height: 100vh;
+    display: none;
+    overflow: hidden;
+    background: #080808;
+}
+
+/* THREE VIDEOS SIDE BY SIDE */
+
+.video-gallery {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+    height: 100vh;
+    padding: 10px;
+}
+
+/* VIDEO CARD */
+
+.video-slide {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid rgba(214,182,107,0.6);
+    border-radius: 12px;
+    background: #080808;
+    box-shadow: 0 0 25px rgba(214,182,107,0.15);
+}
+
+/* VIDEO TITLE */
+
+.video-title {
+    position: absolute;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    color: #f5d88b;
+    letter-spacing: 4px;
+    font-size: 14px;
+    text-align: center;
+    pointer-events: none;
+    white-space: nowrap;
+    text-shadow: 0 2px 8px black;
+}
+
+/* FULL VIDEO FIT */
+
+.video-slide video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    object-position: center;
+    background: transparent;
+}
+
+/* VIDEO END MESSAGE */
+
+.video-end-message {
+    position: absolute;
+    bottom: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #f5d88b;
+    letter-spacing: 2px;
+    font-size: 12px;
+    text-align: center;
+    z-index: 5;
+    pointer-events: none;
+    white-space: nowrap;
+    text-shadow: 0 2px 8px black;
+}
+
+/* VIDEO NAVIGATION */
+
+.video-navigation {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 15px;
+    z-index: 20;
+}
+
+.video-navigation button {
+    padding: 10px 20px;
+    border: 1px solid #d6b66b;
+    border-radius: 25px;
+    background: rgba(0,0,0,0.8);
+    color: #f5d88b;
+    cursor: pointer;
+    letter-spacing: 2px;
+}
+
+.video-navigation button:hover {
+    background: #d6b66b;
+    color: black;
+}
+
+/* SECTION NAVIGATION */
+
+.section-navigation {
+    position: fixed;
+    bottom: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: none;
+    gap: 15px;
+    z-index: 100;
+}
+
+.section-navigation button {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    border: 1px solid #d6b66b;
+    background: rgba(0,0,0,0.75);
+    color: #f5d88b;
+    font-size: 25px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.section-navigation button:hover {
+    background: #d6b66b;
+    color: black;
+}
+
+/* ANIMATIONS */
+
+@keyframes fadeIn {
+
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+}
+
+/* MOBILE RESPONSIVE */
+
+/* MOBILE RESPONSIVE */
+
+@media(max-width: 700px) {
+
+    .photo-main {
+        padding: 55px 35px;
+    }
+
+    .arrow-btn {
+        width: 35px;
+        height: 50px;
+        font-size: 30px;
+    }
+
+    #previousBtn {
+        left: 5px;
+    }
+
+    #nextBtn {
+        right: 5px;
+    }
+
+    .photo-heading {
+        font-size: 11px;
+        letter-spacing: 3px;
+    }
+
+    /* MOBILE VIDEO SECTION */
+
+    #videos {
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        background: #000;
+        overflow: hidden;
+    }
+
+    .video-gallery {
+        display: block;
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        position: relative;
+    }
+
+    .video-slide {
+        display: none;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: none;
+        border-radius: 0;
+        background: #000;
+        box-shadow: none;
+        overflow: hidden;
+    }
+
+    /* SHOW ONLY CURRENT VIDEO */
+
+    .video-slide.active {
+        display: block;
+    }
+
+    /* FULL MOBILE SCREEN VIDEO */
+
+    .video-slide video {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        inset: 0;
+        object-fit: contain;
+        object-position: center;
+        background: #000;
+    }
+
+    .video-title {
+        top: 20px;
+        font-size: 12px;
+        letter-spacing: 3px;
+        z-index: 5;
+    }
+
+    .video-end-message {
+        bottom: 25px;
+        font-size: 10px;
+        letter-spacing: 1px;
+        z-index: 5;
+    }
+
+    .video-navigation {
+        display: none;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- BACKGROUND MUSIC -->
+
+<audio id="backgroundMusic" loop preload="auto">
+    <source src="music/bgm.mp3" type="audio/mpeg">
+</audio>
+
+
+<!-- PAGE 1: WELCOME -->
+
+<section id="home" class="page">
+
+    <div class="home-content">
+
+        <div class="small-heading">
+            A SPECIAL DAY • SPECIAL MEMORIES
+        </div>
+
+        <h1>Happy Birthday Papa ❣️!</h1>
+
+        <p>
+            A little surprise filled with beautiful memories.
+        </p>
+
+        <button class="begin-btn" onclick="beginJourney()">
+            LET'S BEGIN
+        </button>
+
+    </div>
+
+</section>
+
+
+<!-- PAGE 2: PHOTO MEMORIES -->
+
+<section id="photos" class="page">
+
+    <div class="photo-heading">
+        OUR BEAUTIFUL MEMORIES
+    </div>
+
+    <div id="photoContainer"></div>
+
+   
+
+</section>
+
+
+<!-- PAGE 3: VIDEO MEMORIES -->
+
+<section id="videos" class="page">
+
+    <div class="video-gallery">
+
+        <!-- VIDEO 1 -->
+
+        <div class="video-slide">
+
+            <div class="video-title">MEMORY 01</div>
+
+            <video class="myVideo" id="video1"
+                playsinline preload="auto">
+
+                <source src="videos/video1.mp4" type="video/mp4">
+
+            </video>
+
+        </div>
+
+
+        <!-- VIDEO 2 -->
+
+        <div class="video-slide">
+
+            <div class="video-title">MEMORY 02</div>
+
+            <video class="myVideo" id="video2"
+                playsinline preload="auto">
+
+                <source src="videos/video2.mp4" type="video/mp4">
+
+            </video>
+
+        </div>
+
+
+        <!-- VIDEO 3 -->
+
+        <div class="video-slide">
+
+            <div class="video-title">MEMORY 03</div>
+
+            <video class="myVideo" id="video3"
+                playsinline preload="auto">
+
+                <source src="videos/video3.mp4" type="video/mp4">
+
+            </video>
+
+            <div class="video-end-message">
+                THE BEST MEMORIES ARE ALWAYS SPECIAL
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="video-navigation">
+
+       
+    </div>
+
+</section>
+
+
+<!-- MAIN SECTION NAVIGATION -->
+
+<div class="section-navigation" id="sectionNavigation">
+
+    <button onclick="previousSection()" title="Previous section">‹</button>
+
+    <button onclick="nextSection()" title="Next section">›</button>
+
+</div>
+
+
+<script>
+
+/* ELEMENTS */
+
+const home = document.getElementById("home");
+
+const photos = document.getElementById("photos");
+
+const videosSection = document.getElementById("videos");
+
+const music = document.getElementById("backgroundMusic");
+
+const photoContainer = document.getElementById("photoContainer");
+
+const sectionNavigation = document.getElementById("sectionNavigation");
+
+const videoElements = Array.from(document.querySelectorAll(".myVideo"));
+
+const videoSlides = Array.from(document.querySelectorAll(".video-slide"));
+
+
+/* PHOTO FILES */
+
+const photoFiles = [
+    "images/photo1.jpg",
+    "images/photo2.jpg",
+    "images/photo3.jpg",
+    "images/photo4.jpg",
+    "images/photo5.jpg",
+    "images/photo6.jpg"
+];
+
+let currentPhoto = 0;
+
+let photoTimer = null;
+
+let currentSection = 0;
+
+let currentVideo = 0;
+
+
+/* CREATE PHOTO SLIDES */
+
+photoFiles.forEach((file, index) => {
+
+    const slide = document.createElement("div");
+
+    slide.className = "photo-slide";
+
+    const background = document.createElement("img");
+
+    background.src = file;
+
+    background.className = "photo-background";
+
+    const mainImage = document.createElement("img");
+
+    mainImage.src = file;
+
+    mainImage.className = "photo-main";
+
+    mainImage.alt = "Birthday memory " + (index + 1);
+
+    slide.appendChild(background);
+
+    slide.appendChild(mainImage);
+
+    photoContainer.appendChild(slide);
+
+});
+
+const photoSlides = Array.from(
+    document.querySelectorAll(".photo-slide")
+);
+
+
+/* SHOW PHOTO */
+
+function showPhoto(index) {
+
+    photoSlides.forEach((slide, i) => {
+
+        slide.classList.remove("active", "before", "after");
+
+        if (i === index) {
+
+            slide.classList.add("active");
+
+        }
+
+        else if (i < index) {
+
+            slide.classList.add("before");
+
+        }
+
+        else {
+
+            slide.classList.add("after");
+
+        }
+
+    });
+
+    currentPhoto = index;
+
+}
+
+
+/* PHOTO SLIDESHOW */
+
+function startPhotoSlideshow() {
+
+    stopPhotoSlideshow();
+
+    photoTimer = setInterval(() => {
+
+        currentPhoto++;
+
+        if (currentPhoto >= photoSlides.length) {
+
+            stopPhotoSlideshow();
+
+            // Automatically open video section after last photo
+            openSection(2);
+
+            return;
+        }
+
+        showPhoto(currentPhoto);
+
+    }, 4000);
+
+}
+
+function stopPhotoSlideshow() {
+
+    if (photoTimer) {
+
+        clearInterval(photoTimer);
+
+        photoTimer = null;
+
+    }
+
+}
+
+
+/* PHOTO ARROWS */
+
+function nextPhoto() {
+
+    currentPhoto++;
+
+    if (currentPhoto >= photoSlides.length) {
+
+        currentPhoto = 0;
+
+    }
+
+    showPhoto(currentPhoto);
+
+    startPhotoSlideshow();
+
+}
+
+function previousPhoto() {
+
+    currentPhoto--;
+
+    if (currentPhoto < 0) {
+
+        currentPhoto = photoSlides.length - 1;
+
+    }
+
+    showPhoto(currentPhoto);
+
+    startPhotoSlideshow();
+
+}
+
+
+/* BACKGROUND MUSIC */
+
+function startMusic() {
+
+    music.volume = 0.5;
+
+    if (music.paused) {
+
+        music.play().catch(() => {});
+
+    }
+
+}
+
+function pauseMusic() {
+
+    music.pause();
+
+}
+
+
+/* PAUSE ALL VIDEOS */
+
+function pauseAllVideos() {
+
+    videoElements.forEach(video => {
+
+        video.pause();
+
+    });
+
+}
+
+
+/* PLAY SELECTED VIDEO */
+
+/* PLAY SELECTED VIDEO */
+
+function playVideo(index) {
+
+    if (index < 0 || index >= videoElements.length) {
+        return;
+    }
+
+    pauseAllVideos();
+
+    pauseMusic();
+
+    currentVideo = index;
+
+    // Remove active class from all video slides
+    videoSlides.forEach(slide => {
+        slide.classList.remove("active");
+    });
+
+    // Show only selected video
+    videoSlides[index].classList.add("active");
+
+    const video = videoElements[index];
+
+    if (video.ended) {
+        video.currentTime = 0;
+    }
+
+    video.play().catch(() => {});
+
+}
+
+/* VIDEO NAVIGATION */
+
+function nextVideo() {
+
+    if (currentSection !== 2) return;
+
+    if (currentVideo < videoElements.length - 1) {
+
+        playVideo(currentVideo + 1);
+
+    } else {
+
+        pauseAllVideos();
+
+        startMusic();
+
+        openSection(1);
+
+    }
+
+}
+
+function previousVideo() {
+
+    if (currentSection !== 2) return;
+
+    if (currentVideo > 0) {
+
+        playVideo(currentVideo - 1);
+
+    }
+
+}
+
+
+/* AUTOMATIC VIDEO PLAYBACK */
+
+videoElements.forEach((video, index) => {
+
+    video.addEventListener("ended", () => {
+
+        if (currentSection !== 2) {
+
+            return;
+
+        }
+
+        if (index < videoElements.length - 1) {
+
+            playVideo(index + 1);
+
+        } else {
+
+            pauseAllVideos();
+
+            startMusic();
+
+            openSection(1);
+
+        }
+
+    });
+
+});
+
+
+/* OPEN MAIN SECTION */
+
+function openSection(sectionNumber) {
+
+    if (sectionNumber < 0 || sectionNumber > 2) {
+
+        return;
+
+    }
+
+    currentSection = sectionNumber;
+
+    stopPhotoSlideshow();
+
+    pauseAllVideos();
+
+    home.style.display = "none";
+
+    photos.style.display = "none";
+
+    videosSection.style.display = "none";
+
+
+    /* WELCOME */
+
+    if (sectionNumber === 0) {
+
+        home.style.display = "flex";
+
+        sectionNavigation.style.display = "none";
+
+        startMusic();
+
+    }
+
+
+    /* PHOTOS */
+
+    else if (sectionNumber === 1) {
+
+        photos.style.display = "block";
+
+        sectionNavigation.style.display = "flex";
+
+        startMusic();
+
+        currentPhoto = 0;
+
+        showPhoto(currentPhoto);
+
+        startPhotoSlideshow();
+
+    }
+
+
+    /* VIDEOS */
+
+    else if (sectionNumber === 2) {
+
+        videosSection.style.display = "block";
+
+        sectionNavigation.style.display = "none";
+
+        pauseMusic();
+
+        currentVideo = 0;
+
+        setTimeout(() => {
+
+            if (currentSection === 2) {
+
+                playVideo(0);
+
+            }
+
+        }, 300);
+
+    }
+
+}
+
+
+/* LET'S BEGIN */
+
+function beginJourney() {
+
+    startMusic();
+
+    openSection(1);
+
+}
+
+
+/* MAIN SECTION PREVIOUS */
+
+function previousSection() {
+
+    if (currentSection > 0) {
+
+        openSection(currentSection - 1);
+
+    }
+
+}
+
+
+/* MAIN SECTION NEXT */
+
+function nextSection() {
+
+    if (currentSection < 2) {
+
+        openSection(currentSection + 1);
+
+    }
+
+}
+
+
+/* INITIAL SETUP */
+
+showPhoto(0);
+
+</script>
+
+</body>
+</html>
